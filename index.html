@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Lathisun Baby Clothes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://checkout.flutterwave.com/v3.js"></script>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/admin.css">
+</head>
+<body>
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" style="display: none;">
+        <div>
+            <h2>Admin Login</h2>
+            <p>Enter admin password to access the panel</p>
+            <input type="password" id="adminPassword" placeholder="Enter password">
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="adminLoginBtn" class="btn btn-primary" style="padding: 12px 24px;">Login</button>
+                <button id="adminLoginCancel" class="btn btn-secondary" style="padding: 12px 24px;">Cancel</button>
+            </div>
+            <p id="loginError">Incorrect password. Please try again.</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="assets/lathisun logo.jpg" alt="Lathisun Logo">
+                <div class="logo-text">Lathisun</div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <button class="login-btn" id="loginBtn">
+                <i class="fas fa-user"></i> Login / Signup
+            </button>
+        </div>
+    </header>
+
+    <!-- Admin Toggle -->
+    <button class="admin-toggle" id="adminToggle">
+        <i class="fas fa-cog"></i> <span class="admin-toggle-text">Admin</span>
+    </button>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <button class="admin-close" id="adminClose" aria-label="Close admin panel" title="Close admin panel">
+            <i class="fas fa-times" aria-hidden="true"></i>
+            <span class="sr-only">Close</span>
+        </button>
+        <div class="admin-tabs">
+            <div class="admin-tab active" data-tab="dashboard">Dashboard</div>
+            <div class="admin-tab" data-tab="products">Products</div>
+            <div class="admin-tab" data-tab="orders">Orders</div>
+            <div class="admin-tab" data-tab="content">Content</div>
+            <div class="admin-tab" data-tab="newsletter">Newsletter</div>
+            <div class="admin-tab" data-tab="analytics">Analytics</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="admin-tab-content active" id="dashboard-tab">
+            <h2>Admin Dashboard</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <p id="totalProducts">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <p id="totalOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Orders</h3>
+                    <p id="pendingOrders">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Revenue</h3>
+                    <p id="totalRevenue">R0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div class="admin-tab-content" id="products-tab">
+            <h2>Product Management</h2>
+            <div class="admin-form">
+                <h3>Add New Product</h3>
+                <form id="addProductForm">
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Price (ZAR)</label>
+                        <input type="number" id="productPrice" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <select id="productCategory" required>
+                            <!-- Categories will be dynamically loaded -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productImage">Image URL</label>
+                        <input type="text" id="productImage" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Description</label>
+                        <textarea id="productDescription" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Stock Quantity</label>
+                        <input type="number" id="productStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productStatus">Status</label>
+                        <select id="productStatus">
+                            <option value="available">Available</option>
+                            <option value="out-of-stock">Out of Stock</option>
+                            <option value="coming-soon">Coming Soon</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Product</button>
+                </form>
+            </div>
+            
+            <!-- Category Management -->
+            <div class="admin-form">
+                <h3>Manage Categories</h3>
+                <form id="addCategoryForm">
+                    <div class="form-group">
+                        <label for="categoryName">Category Name</label>
+                        <input type="text" id="categoryName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryIcon">Icon Class (Font Awesome)</label>
+                        <input type="text" id="categoryIcon" placeholder="fas fa-tshirt" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Category</button>
+                </form>
+                
+                <!-- Categories List -->
+                <div class="categories-list" style="margin-top: 20px;">
+                    <h4>Existing Categories</h4>
+                    <div id="categoriesList">
+                        <!-- Categories will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="admin-table-container">
+                <h3>Existing Products</h3>
+                <div class="filter-controls">
+                    <select id="adminCategoryFilter">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <!-- Products will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div class="admin-tab-content" id="orders-tab">
+            <h2>Order Management</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <!-- Orders will be populated here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Content Tab -->
+        <div class="admin-tab-content" id="content-tab">
+            <h2>Content Management</h2>
+            <div class="admin-form">
+                <h3>Hero Section</h3>
+                <form id="heroContentForm">
+                    <div class="form-group">
+                        <label for="heroTitle">Hero Title</label>
+                        <input type="text" id="heroTitle" value="Adorable Baby Clothes">
+                    </div>
+                    <div class="form-group">
+                        <label for="heroDescription">Hero Description</label>
+                        <textarea id="heroDescription">Discover our collection of premium quality, comfortable and stylish baby clothes that your little ones will love</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Hero</button>
+                </form>
+            </div>
+            <div class="admin-form">
+                <h3>Newsletter Section</h3>
+                <form id="newsletterContentForm">
+                    <div class="form-group">
+                        <label for="newsletterTitle">Newsletter Title</label>
+                        <input type="text" id="newsletterTitle" value="Subscribe to Our Newsletter">
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterDescription">Newsletter Description</label>
+                        <textarea id="newsletterDescription">Stay updated with our latest products, promotions, and baby care tips</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Newsletter</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Newsletter Tab -->
+        <div class="admin-tab-content" id="newsletter-tab">
+            <h2>Newsletter Management</h2>
+            <div class="admin-form">
+                <h3>Send Newsletter</h3>
+                <form id="sendNewsletterForm">
+                    <div class="form-group">
+                        <label for="newsletterSubject">Subject</label>
+                        <input type="text" id="newsletterSubject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterContent">Content</label>
+                        <textarea id="newsletterContent" rows="6" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterType">Type</label>
+                        <select id="newsletterType">
+                            <option value="promotion">Promotion</option>
+                            <option value="new-stock">New Stock</option>
+                            <option value="upcoming">Upcoming Stock</option>
+                            <option value="out-of-stock">Out of Stock</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Newsletter</button>
+                </form>
+            </div>
+            <div class="admin-table-container">
+                <h3>Newsletter Subscribers</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Date Subscribed</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subscribersTableBody">
+                        <!-- Subscribers will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="admin-tab-content" id="analytics-tab">
+            <h2>Analytics & Insights</h2>
+            <div class="chart-container">
+                <h3 class="chart-title">Most Popular Products</h3>
+                <canvas id="popularProductsChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Sales by Category</h3>
+                <canvas id="salesByCategoryChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 class="chart-title">Order Status Distribution</h3>
+                <canvas id="orderStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Cart -->
+    <div id="sidebar-cart" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-cart">&times;</button>
+        </div>
+        <div class="cart-items"></div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <strong id="cart-total">R0</strong>
+            </div>
+            <button id="checkout-btn" class="checkout-btn">Checkout</button>
+        </div>
+    </div>
+
+    <!-- Floating Cart Button -->
+    <button id="cart-toggle" class="cart-toggle">
+        🛒 Cart <span class="cart-count">0</span>
+    </button>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h1 id="heroTitle">Adorable Baby Clothes</h1>
+            <p id="heroDescription">Discover our collection of premium quality, comfortable and stylish baby clothes that your little ones will love</p>
+            <button class="hero-btn" id="shopNowBtn">Shop Now</button>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">Shop by Category</h2>
+            <div class="category-grid" id="categoryGrid">
+                <!-- Categories will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section class="products" id="products">
+        <div class="container">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="product-filter">
+                <div class="category-filter" id="clientCategoryFilter">
+                    <!-- Category filter buttons will be dynamically loaded -->
+                </div>
+            </div>
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="newsletter">
+        <div class="container newsletter-content">
+            <h2 id="newsletterTitle">Subscribe to Our Newsletter</h2>
+            <p id="newsletterDescription">Stay updated with our latest products, promotions, and baby care tips</p>
+            <form class="newsletter-form" id="subscribeForm">
+                <input type="email" placeholder="Your email address" required>
+                <button type="submit" class="hero-btn">Subscribe</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="payment-modal" aria-hidden="true" style="display: none;">
+        <div class="payment-modal-backdrop">
+            <div class="payment-modal-content">
+                <button id="payment-close" class="payment-modal-close" aria-label="Close modal">×</button>
+                <h2 style="margin-bottom: 1.5rem; color: #333;">Complete Your Purchase</h2>
+                
+                <div class="payment-options">
+                    <button class="payment-option-btn active" data-payment-method="card">💳 Card Payment</button>
+                    <button class="payment-option-btn" data-payment-method="bank">🏦 Bank Transfer</button>
+                </div>
+
+                <!-- Card Payment Form -->
+                <div id="card-payment-form" class="payment-method-form">
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                        <p style="margin: 0; font-size: 0.9rem; color: var(--dark);">
+                            <strong>Secure Payment:</strong> NB! PLEASE USE BANK TRANSFER OPTION AS CARD PAYMENT IS CURRENTLY UNAVAILABLE.
+                        </p>
+                    </div>
+                    
+                    <form id="payment-form" class="payment-form">
+                        <div style="display:grid;gap:15px;">
+                            <label>Full Name *<input type="text" name="name" id="name" required /><small class="error" data-for="name"></small></label>
+                            <label>Email Address *<input type="email" name="email" id="email" required /><small class="error" data-for="email"></small></label>
+                            <label>Phone Number *<input type="tel" name="phone" id="phone" required pattern="[0-9+\-\s()]+" /><small class="error" data-for="phone"></small></label>
+                            <label>Product *<input type="text" name="product" id="product" required readonly style="background-color: #f5f5f5;" /><small class="error" data-for="product"></small></label>
+                            <label>Amount (ZAR) *<input type="number" min="0" step="0.01" name="amount" id="amount" required readonly style="background-color: #f5f5f5;" /><small class="error" data-for="amount"></small></label>
+
+                            <div style="display:flex;gap:8px;align-items:center; margin-top: 10px;">
+                                <button type="button" id="pay-with-card" class="hero-btn" style="padding:0.75rem 1.5rem;border-radius:8px; font-size: 1rem; background: linear-gradient(135deg, #007bff, #0056b3);">
+                                    Pay with Card
+                                </button>
+                                <div id="upload-status" aria-live="polite" style="color:var(--gray);font-size:0.9rem; flex: 1;"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bank Transfer Form -->
+                <div id="bank-transfer-form" class="payment-method-form" style="display: none;">
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary);">
+                        <p style="margin: 0; font-size: 0.9rem; color: var(--dark);">
+                            <strong>Note:</strong> After making payment, please email your payment proof screenshot to:<strong> info@lathisun.com</strong><br>
+                            <strong>Pay To: </strong>Lathisun & Co Banking - ABSA for the payment channel <strong>Account Number: 4121972641</strong>
+                        </p>
+                    </div>
+                    
+                    <form id="bank-transfer-payment-form" class="payment-form" action="https://formspree.io/f/xwprljke" method="POST" novalidate>
+                        <div style="display:grid;gap:15px;">
+                            <label>Full Name *<input type="text" name="name" id="bank_name" required /><small class="error" data-for="name"></small></label>
+                            <label>Email Address *<input type="email" name="email" id="bank_email" required /><small class="error" data-for="email"></small></label>
+                            <label>Phone Number *<input type="tel" name="phone" id="bank_phone" required pattern="[0-9+\-\s()]+" /><small class="error" data-for="phone"></small></label>
+                            <label>Product *<input type="text" name="product" id="bank_product" required readonly style="background-color: #f5f5f5;" /><small class="error" data-for="product"></small></label>
+                            <label>Amount (ZAR) *<input type="number" min="0" step="0.01" name="amount" id="bank_amount" required readonly style="background-color: #f5f5f5;" /><small class="error" data-for="amount"></small></label>
+                            <label>Payment Reference Number *<input type="text" name="payment_reference" id="payment_reference" placeholder="e.g., bank reference, transaction ID" required /><small class="error" data-for="payment_reference"></small></label>
+                            <label>Bank Name *<input type="text" name="bank_name" id="bank_bank_name" placeholder="e.g., FNB, ABSA, Standard Bank" required /><small class="error" data-for="bank_name"></small></label>
+                            <label>Transaction Date *<input type="date" name="transaction_date" id="transaction_date" required /><small class="error" data-for="transaction_date"></small></label>
+                            <label>Additional Details (Optional)<textarea name="message" id="message" rows="3" placeholder="Any additional information about your payment..."></textarea><small class="error" data-for="message"></small></label>
+
+                            <input type="hidden" name="_subject" value="New Payment Order Submission">
+                            <input type="hidden" name="_replyto" value="" id="reply-to-email">
+                            <input type="hidden" name="_cc" value="lelethunogemane7@gmail.com">
+
+                            <div style="display:flex;gap:8px;align-items:center; margin-top: 10px;">
+                                <button type="submit" class="hero-btn" style="padding:0.75rem 1.5rem;border-radius:8px; font-size: 1rem;">Submit Order Details</button>
+                                <div id="bank-upload-status" aria-live="polite" style="color:var(--gray);font-size:0.9rem; flex: 1;"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About Lathisun</h3>
+                    <p>We provide high-quality, comfortable and stylish baby clothes that are perfect for your little ones.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-phone"></i> +27 12 345 6789</p>
+                    <p><i class="fas fa-envelope"></i> info@lathisun.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Baby Street, Pretoria, South Africa</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <a href="#home">Home</a>
+                    <a href="#products">Products</a>
+                    <a href="#about">About Us</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Follow Us</h3>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Lathisun Baby Clothes. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login/Signup Modal -->
+    <div id="authModal" class="auth-modal" style="display: none;">
+        <div class="auth-modal-backdrop">
+            <div class="auth-modal-box">
+                <!-- Left Panel -->
+                <div class="auth-info">
+                    <img src="assets/lathisun logo.jpg" alt="Lathisun Logo" class="auth-logo">
+                    <h2>Lathisun</h2>
+                    <p>Adorable baby clothes made with love 💕</p>
+                    <ul>
+                        <li><i class="fas fa-heart"></i> Premium Quality</li>
+                        <li><i class="fas fa-child"></i> Comfort for Little Ones</li>
+                        <li><i class="fas fa-gift"></i> Perfect for Every Occasion</li>
+                    </ul>
+                </div>
+
+                <!-- Right Form Section -->
+                <div class="auth-form-section">
+                    <button id="authClose" class="auth-close">&times;</button>
+
+                    <div class="auth-tabs">
+                        <button id="loginTab" class="active">Login</button>
+                        <button id="signupTab">Sign Up</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="loginForm" class="auth-form">
+                        <label>Email Address</label>
+                        <input type="email" placeholder="Enter your email" required>
+                        <label>Password</label>
+                        <input type="password" placeholder="Enter your password" required>
+                        <button type="submit" class="auth-btn">Login</button>
+                    </form>
+
+                    <!-- Signup Form -->
+                    <form id="signupForm" class="auth-form" style="display:none;">
+                        <label>Full Name</label>
+                        <input type="text" placeholder="Enter your full name" required>
+                        <label>Email Address</label>
+                        <input type="email" placeholder="Enter your email" required>
+                        <label>Password</label>
+                        <input type="password" placeholder="Create a password" required>
+                        <label>Confirm Password</label>
+                        <input type="password" placeholder="Confirm your password" required>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="terms" required>
+                            <label for="terms">
+                                I agree to the
+                                <span id="openTerms">Terms of Service</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="auth-btn">Create Account</button>
+
+                        <div class="auth-divider">or continue with</div>
+                        <div class="auth-social">
+                            <button class="google-btn"><i class="fab fa-google"></i> Google</button>
+                            <button class="facebook-btn"><i class="fab fa-facebook-f"></i> Facebook</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms of Service Modal -->
+    <div id="termsModal" class="terms-modal">
+        <div class="terms-content">
+            <span class="close-terms">&times;</span>
+            <h2>Terms of Service</h2>
+            <p>
+                Welcome to Lathisun! By creating an account, you agree to our terms and
+                conditions, including responsible use of our platform, respect for other
+                users, and compliance with applicable laws. We may update these terms
+                periodically, and continued use of our site implies acceptance of such
+                updates.
+            </p>
+            <p>
+                For any questions regarding our terms, please contact us at
+                <a href="mailto:support@lathisun.com">support@lathisun.com</a>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Profile Modal (will be created dynamically by JavaScript) -->
+    <!-- The modal structure is created in the UserManager class -->
+
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

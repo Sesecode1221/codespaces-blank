@@ -1,0 +1,564 @@
+<!-- Updated admin-panelHtml.txt -->
+<div class="admin-panel" id="adminPanel">
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="admin-login-modal" style="display: none;">
+        <div class="admin-login-content">
+            <h3>Admin Login</h3>
+            <p>Please enter the admin password to continue:</p>
+            <input type="password" id="adminPassword" placeholder="Enter password" class="admin-password-input">
+            <div id="loginError" class="login-error" style="display: none; color: red; margin: 10px 0;">
+                Invalid password. Please try again.
+            </div>
+            <div class="admin-login-buttons">
+                <button id="adminLoginCancel" class="btn btn-secondary">Cancel</button>
+                <button id="adminLoginBtn" class="btn btn-primary">Login</button>
+            </div>
+        </div>
+    </div>
+    
+    <button class="admin-close" id="adminClose" aria-label="Close admin panel" title="Close admin panel">
+        <i class="fas fa-times" aria-hidden="true"></i>
+        <span class="sr-only">Close</span>
+    </button>
+    
+    <div class="admin-header">
+        <h2>Admin Dashboard</h2>
+        <div class="admin-actions">
+            <button id="exportData" class="btn btn-outline">Export Data</button>
+            <button id="backupData" class="btn btn-outline">Backup</button>
+            <button id="refreshData" class="btn btn-outline">Refresh</button>
+        </div>
+    </div>
+    
+    <div class="admin-tabs">
+        <div class="admin-tab active" data-tab="dashboard">Dashboard</div>
+        <div class="admin-tab" data-tab="products">Products</div>
+        <div class="admin-tab" data-tab="orders">Orders</div>
+        <div class="admin-tab" data-tab="customers">Customers</div>
+        <div class="admin-tab" data-tab="content">Content</div>
+        <div class="admin-tab" data-tab="newsletter">Newsletter</div>
+        <div class="admin-tab" data-tab="analytics">Analytics</div>
+        <div class="admin-tab" data-tab="settings">Settings</div>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div class="admin-tab-content active" id="dashboard-tab">
+        <div class="dashboard-overview">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <p id="totalProducts">0</p>
+                    <span class="stat-trend" id="productsTrend">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <p id="totalOrders">0</p>
+                    <span class="stat-trend" id="ordersTrend">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Orders</h3>
+                    <p id="pendingOrders">0</p>
+                    <span class="stat-trend warning" id="pendingTrend">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Revenue</h3>
+                    <p id="totalRevenue">R0.00</p>
+                    <span class="stat-trend" id="revenueTrend">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Customers</h3>
+                    <p id="totalCustomers">0</p>
+                    <span class="stat-trend" id="customersTrend">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Subscribers</h3>
+                    <p id="totalSubscribers">0</p>
+                    <span class="stat-trend" id="subscribersTrend">+0%</span>
+                </div>
+            </div>
+            
+            <div class="dashboard-alerts" id="dashboardAlerts">
+                <!-- Alerts will be populated here -->
+            </div>
+            
+            <div class="recent-activity">
+                <h3>Recent Activity</h3>
+                <div class="activity-list" id="recentActivity">
+                    <!-- Recent activity will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Tab -->
+    <div class="admin-tab-content" id="products-tab">
+        <div class="admin-section-header">
+            <h2>Product Management</h2>
+            <div class="admin-actions">
+                <button id="bulkDeleteProducts" class="btn btn-danger">Bulk Delete</button>
+                <button id="exportProducts" class="btn btn-outline">Export Products</button>
+                <button id="importProducts" class="btn btn-outline">Import Products</button>
+            </div>
+        </div>
+        
+        <div class="admin-search-filter">
+            <input type="text" id="productSearch" placeholder="Search products..." class="search-input">
+            <select id="productCategoryFilter">
+                <option value="">All Categories</option>
+                <option value="bodysuits">Bodysuits</option>
+                <option value="socks-shoes">Socks & Shoes</option>
+                <option value="accessories">Accessories</option>
+                <option value="sleepwear">Sleepwear</option>
+            </select>
+            <select id="productStatusFilter">
+                <option value="">All Status</option>
+                <option value="available">Available</option>
+                <option value="out-of-stock">Out of Stock</option>
+                <option value="coming-soon">Coming Soon</option>
+            </select>
+            <button id="clearFilters" class="btn btn-outline">Clear Filters</button>
+        </div>
+        
+        <div class="admin-form">
+            <h3>Add/Edit Product</h3>
+            <form id="addProductForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name *</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Price (ZAR) *</label>
+                        <input type="number" id="productPrice" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productCategory">Category *</label>
+                        <select id="productCategory" required>
+                            <option value="bodysuits">Bodysuits</option>
+                            <option value="socks-shoes">Socks & Shoes</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="sleepwear">Sleepwear</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Stock Quantity *</label>
+                        <input type="number" id="productStock" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="productImage">Image URL *</label>
+                    <input type="text" id="productImage" required>
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Description *</label>
+                    <textarea id="productDescription" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productStatus">Status</label>
+                        <select id="productStatus">
+                            <option value="available">Available</option>
+                            <option value="out-of-stock">Out of Stock</option>
+                            <option value="coming-soon">Coming Soon</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productTags">Tags</label>
+                        <input type="text" id="productTags" placeholder="Comma separated tags">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="productSubmitBtn">Add Product</button>
+                    <button type="button" class="btn btn-secondary" id="productCancelBtn" style="display: none;">Cancel Edit</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="admin-table-container">
+            <h3>Product Inventory</h3>
+            <div class="table-actions">
+                <div class="table-info" id="productsTableInfo">Showing 0 products</div>
+                <div class="table-pagination" id="productsPagination"></div>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAllProducts"></th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                    <!-- Products will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div class="admin-tab-content" id="orders-tab">
+        <div class="admin-section-header">
+            <h2>Order Management</h2>
+            <div class="admin-actions">
+                <button id="exportOrders" class="btn btn-outline">Export Orders</button>
+            </div>
+        </div>
+        
+        <div class="admin-search-filter">
+            <input type="text" id="orderSearch" placeholder="Search orders..." class="search-input">
+            <select id="orderStatusFilter">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+            <input type="date" id="orderDateFrom" placeholder="From Date">
+            <input type="date" id="orderDateTo" placeholder="To Date">
+        </div>
+        
+        <div class="admin-table-container">
+            <div class="table-actions">
+                <div class="table-info" id="ordersTableInfo">Showing 0 orders</div>
+                <div class="table-pagination" id="ordersPagination"></div>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Products</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <!-- Orders will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Customers Tab (NEW) -->
+    <div class="admin-tab-content" id="customers-tab">
+        <div class="admin-section-header">
+            <h2>Customer Management</h2>
+            <div class="admin-actions">
+                <button id="exportCustomers" class="btn btn-outline">Export Customers</button>
+            </div>
+        </div>
+        
+        <div class="admin-search-filter">
+            <input type="text" id="customerSearch" placeholder="Search customers..." class="search-input">
+        </div>
+        
+        <div class="admin-table-container">
+            <div class="table-actions">
+                <div class="table-info" id="customersTableInfo">Showing 0 customers</div>
+                <div class="table-pagination" id="customersPagination"></div>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Orders</th>
+                        <th>Total Spent</th>
+                        <th>Last Order</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customersTableBody">
+                    <!-- Customers will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Content Tab -->
+    <div class="admin-tab-content" id="content-tab">
+        <h2>Content Management</h2>
+        
+        <div class="content-sections">
+            <div class="admin-form">
+                <h3>Hero Section</h3>
+                <form id="heroContentForm">
+                    <div class="form-group">
+                        <label for="heroTitle">Hero Title</label>
+                        <input type="text" id="heroTitle" value="Adorable Baby Clothes">
+                    </div>
+                    <div class="form-group">
+                        <label for="heroDescription">Hero Description</label>
+                        <textarea id="heroDescription">Discover our collection of premium quality, comfortable and stylish baby clothes that your little ones will love</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="heroButtonText">Button Text</label>
+                        <input type="text" id="heroButtonText" value="Shop Now">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Hero</button>
+                </form>
+            </div>
+            
+            <div class="admin-form">
+                <h3>Newsletter Section</h3>
+                <form id="newsletterContentForm">
+                    <div class="form-group">
+                        <label for="newsletterTitle">Newsletter Title</label>
+                        <input type="text" id="newsletterTitle" value="Subscribe to Our Newsletter">
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterDescription">Newsletter Description</label>
+                        <textarea id="newsletterDescription">Stay updated with our latest products, promotions, and baby care tips</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Newsletter</button>
+                </form>
+            </div>
+            
+            <div class="admin-form">
+                <h3>Site Settings</h3>
+                <form id="siteSettingsForm">
+                    <div class="form-group">
+                        <label for="siteName">Site Name</label>
+                        <input type="text" id="siteName" value="Lathisun Baby Store">
+                    </div>
+                    <div class="form-group">
+                        <label for="siteDescription">Site Description</label>
+                        <textarea id="siteDescription">Premium baby clothing and accessories</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Contact Email</label>
+                        <input type="email" id="contactEmail" value="info@lathisun.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPhone">Contact Phone</label>
+                        <input type="text" id="contactPhone" value="+27 12 345 6789">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Newsletter Tab -->
+    <div class="admin-tab-content" id="newsletter-tab">
+        <h2>Newsletter Management</h2>
+        
+        <div class="newsletter-sections">
+            <div class="admin-form">
+                <h3>Send Newsletter</h3>
+                <form id="sendNewsletterForm">
+                    <div class="form-group">
+                        <label for="newsletterSubject">Subject *</label>
+                        <input type="text" id="newsletterSubject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterContent">Content *</label>
+                        <textarea id="newsletterContent" rows="6" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newsletterType">Type</label>
+                            <select id="newsletterType">
+                                <option value="promotion">Promotion</option>
+                                <option value="new-stock">New Stock</option>
+                                <option value="upcoming">Upcoming Stock</option>
+                                <option value="out-of-stock">Out of Stock</option>
+                                <option value="news">News</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newsletterSegment">Segment</label>
+                            <select id="newsletterSegment">
+                                <option value="all">All Subscribers</option>
+                                <option value="recent">Recent Subscribers (30 days)</option>
+                                <option value="active">Active Customers</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newsletterTestEmail">Test Email</label>
+                        <input type="email" id="newsletterTestEmail" placeholder="Send test to email">
+                        <button type="button" id="sendTestNewsletter" class="btn btn-outline">Send Test</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Newsletter</button>
+                </form>
+            </div>
+            
+            <div class="admin-table-container">
+                <h3>Newsletter Subscribers</h3>
+                <div class="table-actions">
+                    <div class="table-info" id="subscribersTableInfo">Showing 0 subscribers</div>
+                    <button id="exportSubscribers" class="btn btn-outline">Export Subscribers</button>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Date Subscribed</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subscribersTableBody">
+                        <!-- Subscribers will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="admin-table-container">
+                <h3>Newsletter History</h3>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Sent To</th>
+                            <th>Date Sent</th>
+                            <th>Open Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody id="newsletterHistoryBody">
+                        <!-- Newsletter history will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Tab -->
+    <div class="admin-tab-content" id="analytics-tab">
+        <h2>Analytics & Insights</h2>
+        
+        <div class="analytics-period-selector">
+            <select id="analyticsPeriod">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 3 Months</option>
+                <option value="365">Last Year</option>
+            </select>
+        </div>
+        
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h3>Sales Overview</h3>
+                <canvas id="salesChart"></canvas>
+            </div>
+            <div class="analytics-card">
+                <h3>Most Popular Products</h3>
+                <canvas id="popularProductsChart"></canvas>
+            </div>
+            <div class="analytics-card">
+                <h3>Sales by Category</h3>
+                <canvas id="salesByCategoryChart"></canvas>
+            </div>
+            <div class="analytics-card">
+                <h3>Order Status Distribution</h3>
+                <canvas id="orderStatusChart"></canvas>
+            </div>
+            <div class="analytics-card">
+                <h3>Customer Acquisition</h3>
+                <canvas id="customerAcquisitionChart"></canvas>
+            </div>
+            <div class="analytics-card">
+                <h3>Revenue by Period</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="analytics-insights">
+            <h3>Business Insights</h3>
+            <div class="insights-list" id="businessInsights">
+                <!-- Insights will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Tab (NEW) -->
+    <div class="admin-tab-content" id="settings-tab">
+        <h2>System Settings</h2>
+        
+        <div class="settings-sections">
+            <div class="admin-form">
+                <h3>Admin Security</h3>
+                <form id="adminSecurityForm">
+                    <div class="form-group">
+                        <label for="currentAdminPassword">Current Password</label>
+                        <input type="password" id="currentAdminPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="newAdminPassword">New Password</label>
+                        <input type="password" id="newAdminPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmAdminPassword">Confirm New Password</label>
+                        <input type="password" id="confirmAdminPassword">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </form>
+            </div>
+            
+            <div class="admin-form">
+                <h3>Data Management</h3>
+                <div class="form-actions">
+                    <button id="backupAllData" class="btn btn-outline">Backup All Data</button>
+                    <button id="restoreData" class="btn btn-outline">Restore from Backup</button>
+                    <button id="clearAllData" class="btn btn-danger">Clear All Data</button>
+                </div>
+                <div class="form-group">
+                    <label for="autoBackup">Automatic Backup</label>
+                    <select id="autoBackup">
+                        <option value="disabled">Disabled</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="admin-form">
+                <h3>System Information</h3>
+                <div class="system-info">
+                    <p><strong>Version:</strong> <span id="systemVersion">1.0.0</span></p>
+                    <p><strong>Last Backup:</strong> <span id="lastBackup">Never</span></p>
+                    <p><strong>Total Data Size:</strong> <span id="totalDataSize">0 KB</span></p>
+                    <p><strong>Products:</strong> <span id="systemProducts">0</span></p>
+                    <p><strong>Orders:</strong> <span id="systemOrders">0</span></p>
+                    <p><strong>Customers:</strong> <span id="systemCustomers">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div id="orderDetailsModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Order Details</h3>
+        <div id="orderDetailsContent">
+            <!-- Order details will be populated here -->
+        </div>
+    </div>
+</div>
+
+<!-- Customer Details Modal -->
+<div id="customerDetailsModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Customer Details</h3>
+        <div id="customerDetailsContent">
+            <!-- Customer details will be populated here -->
+        </div>
+    </div>
+</div>
